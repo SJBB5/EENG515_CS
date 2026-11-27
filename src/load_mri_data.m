@@ -20,8 +20,16 @@ raw_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'raw');
 % Extract tar if not yet done
 tar_files = dir(fullfile(raw_dir, '*.tar'));
 if ~isempty(tar_files) && isempty(dir(fullfile(raw_dir, '**', '*.h5')))
+    tar_path = fullfile(tar_files(1).folder, tar_files(1).name);
     fprintf('Extracting %s...\n', tar_files(1).name);
-    untar(fullfile(raw_dir, tar_files(1).name), raw_dir);
+    try
+        untar(tar_path, raw_dir);
+    catch
+        [status, msg] = system(sprintf('tar -xf "%s" -C "%s"', tar_path, raw_dir));
+        if status ~= 0
+            error('Extraction failed: %s', msg);
+        end
+    end
 end
 
 % Locate .h5 files
