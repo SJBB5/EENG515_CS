@@ -41,20 +41,36 @@ raw = h5read(h5_path, '/kspace');
 
 % Handle complex layout for older MATLAB versions
 if isstruct(raw)
-    kspace_all = raw.r + 1j * raw.i;
+    kspace_all = complex(raw.r, raw.i);
 else
     kspace_all = raw;
 end
+kspace_all = double(kspace_all);          % single -> double for accurate FFT checks
 
-% kspace_all: (width, height, coils, slices)
-num_slices = size(kspace_all, 4);
-if nargin < 2, slice_idx = round(num_slices / 2); end
+% Dimension handling:
+%   single-coil file: (width, height, slices)          -> 3D
+%   multi-coil file:  (width, height, coils, slices)   -> 4D
+is_multicoil_file = ndims(kspace_all) == 4;
 
-kspace = squeeze(kspace_all(:, :, :, slice_idx));  % (width, height, coils)
+if is_multicoil_file
+    num_slices = size(kspace_all, 4);
+    num_coils  = size(kspace_all, 3);
+else
+    num_slices = size(kspace_all, 3);
+    num_coils  = 1;
+    kspace_all = reshape(kspace_all, size(kspace_all,1), size(kspace_all,2), 1, num_slices);
+end
+% kspace_all is now always (width, height, coils, slices)
+
+if nargin < 2 || isempty(slice_idx)
+    slice_idx = round(num_slices / 2);
+end
+
+kspace = squeeze(kspace_all(:, :, :, slice_idx));   % (width, height, coils)
 
 if ~multicoil
     kspace = kspace(:, :, 1);  % (width, height)
 end
 
 fprintf('k-space ready: %dx%d  coils: %d  (slice %d/%d)\n', ...
-    size(kspace,1), size(kspace,2), size(kspace_all,3), slice_idx, num_slices);
+    size(kspace,1), size(kspace,2), num_coils, slice_idx, num_slices);
