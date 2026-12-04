@@ -77,7 +77,7 @@ subplot(4,4,2); imshow(mask_rand,[]); title(sprintf('Random mask (R=%.1f)', num_
 subplot(4,4,3); imshow(abs(zf_rand),[]); title('ZF random');
 subplot(4,4,4); imshow(abs(cs_rand),[]); title('CS random');
 
-subplot(4,4,5); imshow(abs(dct_rand),[]); itle('DCT random');
+subplot(4,4,5); imshow(abs(dct_rand),[]); title('DCT random');
 subplot(4,4,6); imshow(abs(img),[]); title('Ground Truth');
 subplot(4,4,7); imshow(mask_reg,[]); title(sprintf('Regular mask (R=%.1f)', num_cols/nnz(lm_reg)));
 subplot(4,4,8); imshow(abs(zf_reg),[]); title('ZF regular');
