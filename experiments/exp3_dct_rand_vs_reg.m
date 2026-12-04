@@ -14,9 +14,13 @@ crop_size   = 320;
 accel       = 4;     % acceleration factor (R)
 center_frac = 0.08;  % fraction of center columns always sampled
 seed        = 0;     % random seed for reproducibility
-lambda      = 0.001; % ISTA wavelet threshold
+%lambda      = 0.001; % ISTA wavelet threshold
 nIter       = 200;    % ISTA iterations
 % ------------------
+
+lambda_wavelet = 0.0001;
+lambda_dct     = 0.01; % starting value; tune separately
+nIter       = 200;
 
 % load and prep
 kspace_raw = double(load_mri_data(file_idx, slice_idx));
@@ -29,17 +33,17 @@ rng(seed);
 [mask_rand, lm_rand] = make_mask(num_rows, num_cols, accel, center_frac);
 y_rand  = k_full .* mask_rand;
 zf_rand = ifft2c(y_rand);
-cs_rand = reconstruct_wavelet_ista(y_rand, mask_rand, lambda, nIter);
+cs_rand = reconstruct_wavelet_ista(y_rand, mask_rand, lambda_wavelet, nIter);
 
-dct_rand = reconstruct_dct_ista(y_rand, mask_rand, lambda, nIter);
+dct_rand = reconstruct_dct_ista(y_rand, mask_rand, lambda_dct, nIter);
 
 % --- Regular undersampling ---
 [mask_reg, lm_reg] = make_mask_regular(num_rows, num_cols, accel, center_frac);
 y_reg  = k_full .* mask_reg;
 zf_reg = ifft2c(y_reg);
-cs_reg = reconstruct_wavelet_ista(y_reg, mask_reg, lambda, nIter);
+cs_reg = reconstruct_wavelet_ista(y_reg, mask_reg, lambda_wavelet, nIter);
 
-dct_reg  = reconstruct_dct_ista(y_reg,  mask_reg,  lambda, nIter);
+dct_reg  = reconstruct_dct_ista(y_reg,  mask_reg,  lambda_dct, nIter);
 
 % --- Metrics ---
 function m = metrics(a, b)
