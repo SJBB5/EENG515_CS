@@ -1,6 +1,6 @@
-%% MRI Reconstruction Using Haar Wavelets and ISTA
+%% MRI Reconstruction Using Haar Wavelets and ISTA 
 % Sophia Mimlitz, 11/18/26
-% This function expects two inputs from the sampling functions: K and mask
+% This function expects two inputs from the group: K and mask
 
 function x = reconstruct_wavelet_ista(y, mask, lambda, nIter)
 % y:        complex, centered k-space, zero-filled at missing locations
@@ -10,8 +10,8 @@ function x = reconstruct_wavelet_ista(y, mask, lambda, nIter)
 % Check for errors in function call
 assert(ismatrix(y) && isequal(size(y), size(mask)), ...
     'y and mask must be 2D arrays of the same size.');
-assert(all(mod(size(y), 2) == 0), ...
-    'This requires even dimensions.');
+assert(all(mod(size(y), 4) == 0), ...
+    'Two Haar levels require dimensions divisible by 4.');
 
 % Rearrange and scale
 scale = sqrt(numel(y));
@@ -42,6 +42,23 @@ for k = 1:nIter
     h = shrink((a - b + c - d) / 2);
     v = shrink((a + b - c - d) / 2);
     q = shrink((a - b - c + d) / 2);
+
+    % Second Haar level: split the first-level average into 2-by-2 blocks.
+    a2 = avg(1:2:end, 1:2:end);
+    b2 = avg(1:2:end, 2:2:end);
+    c2 = avg(2:2:end, 1:2:end);
+    d2 = avg(2:2:end, 2:2:end);
+
+    avg2 = (a2 + b2 + c2 + d2) / 2;
+    h2 = shrink((a2 - b2 + c2 - d2) / 2);
+    v2 = shrink((a2 + b2 - c2 - d2) / 2);
+    q2 = shrink((a2 - b2 - c2 + d2) / 2);
+
+    % Undo level 2 to rebuild the first-level average.
+    avg(1:2:end, 1:2:end) = (avg2 + h2 + v2 + q2) / 2;
+    avg(1:2:end, 2:2:end) = (avg2 - h2 + v2 - q2) / 2;
+    avg(2:2:end, 1:2:end) = (avg2 + h2 - v2 - q2) / 2;
+    avg(2:2:end, 2:2:end) = (avg2 - h2 - v2 + q2) / 2;
 
     % 4. Turn the average and updated details back into pixels.
     x(1:2:end, 1:2:end) = (avg + h + v + q) / 2;
