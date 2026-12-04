@@ -14,9 +14,13 @@ crop_size   = 320;
 accel       = 4;     % acceleration factor (R)
 center_frac = 0.08;  % fraction of center columns always sampled
 seed        = 0;     % random seed for reproducibility
-lambda      = 0.001; % ISTA wavelet threshold
+%lambda      = 0.001; % ISTA wavelet threshold
 nIter       = 200;    % ISTA iterations
 % ------------------
+
+lambda_wavelet = 0.001;
+lambda_dct     = 0.01; % starting value; tune separately
+nIter       = 200;
 
 % load and prep
 kspace_raw = double(load_mri_data(file_idx, slice_idx));
@@ -29,7 +33,7 @@ rng(seed);
 [mask_rand, lm_rand] = make_mask(num_rows, num_cols, accel, center_frac);
 y_rand  = k_full .* mask_rand;
 zf_rand = ifft2c(y_rand);
-cs_rand = reconstruct_wavelet_ista(y_rand, mask_rand, lambda, nIter);
+cs_rand = reconstruct_wavelet_ista(y_rand, mask_rand, lambda_wavelet, nIter);
 
 dct_rand = reconstruct_dct_ista(y_rand, mask_rand, lambda, nIter);
 
@@ -72,18 +76,22 @@ fprintf('%-25s %6.4f %8.2f %6.4f\n', 'DCT ISTA (regular)',      m_dct_reg.nmse, 
 % --- Plots ---
 figure('Name', 'Exp 1: Random vs Regular Undersampling');
 
-subplot(3,4,1);  imshow(abs(img),[]); title('Ground Truth');
-subplot(3,4,2);  imshow(mask_rand,[]); title(sprintf('Random mask (R=%.1f)', num_cols/nnz(lm_rand)));
-subplot(3,4,3);  imshow(abs(zf_rand),[]); title('ZF random');
-subplot(3,4,4);  imshow(abs(cs_rand),[]); title('CS random');
-subplot(3,4,5);  imshow(abs(dct_rand))
+subplot(4,4,1); imshow(abs(img),[]); title('Ground Truth');
+subplot(4,4,2); imshow(mask_rand,[]); title(sprintf('Random mask (R=%.1f)', num_cols/nnz(lm_rand)));
+subplot(4,4,3); imshow(abs(zf_rand),[]); title('ZF random');
+subplot(4,4,4); imshow(abs(cs_rand),[]); title('CS random');
 
-subplot(3,4,5);  imshow(abs(img),[]);  title('Ground Truth');
-subplot(3,4,6);  imshow(mask_reg,[]);  title(sprintf('Regular mask (R=%.1f)', num_cols/nnz(lm_reg)));
-subplot(3,4,7);  imshow(abs(zf_reg),[]); title('ZF regular');
-subplot(3,4,8);  imshow(abs(cs_reg),[]); title('CS regular');
+subplot(4,4,5); imshow(abs(dct_rand),[]); title('DCT random');
+subplot(4,4,6); imshow(abs(img),[]); title('Ground Truth');
+subplot(4,4,7); imshow(mask_reg,[]); title(sprintf('Regular mask (R=%.1f)', num_cols/nnz(lm_reg)));
+subplot(4,4,8); imshow(abs(zf_reg),[]); title('ZF regular');
 
-subplot(3,4,9);  imshow(abs(zf_rand)-abs(img),[]); title('Error ZF random');
-subplot(3,4,10); imshow(abs(cs_rand)-abs(img),[]); title('Error CS random');
-subplot(3,4,11); imshow(abs(zf_reg)-abs(img),[]);  title('Error ZF regular');
-subplot(3,4,12); imshow(abs(cs_reg)-abs(img),[]);  title('Error CS regular');
+subplot(4,4,9); imshow(abs(cs_reg),[]); title('CS regular');
+subplot(4,4,10); imshow(abs(dct_reg),[]); title('DCT regular');
+
+subplot(4,4,11); imshow(abs(zf_rand)-abs(img),[]); title('Error ZF random');
+subplot(4,4,12); imshow(abs(cs_rand)-abs(img),[]); title('Error CS random');
+subplot(4,4,13); imshow(abs(dct_rand)-abs(img),[]); title('Error DCT random');
+subplot(4,4,14); imshow(abs(zf_reg)-abs(img),[]); title('Error ZF regular');
+subplot(4,4,15); imshow(abs(cs_reg)-abs(img),[]); title('Error CS regular');
+subplot(4,4,16); imshow(abs(dct_reg)-abs(img),[]); title('Error DCT regular');
