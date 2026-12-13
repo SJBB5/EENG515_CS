@@ -1,12 +1,13 @@
-function kspace = load_mri_data(file_idx, slice_idx, multicoil)
-% load_mri_data  Load a k-space slice from the fastMRI knee dataset.
+function kspace = load_mri_data(file_idx, slice_idx, multicoil, dataset)
+% load_mri_data  Load a k-space slice from the fastMRI dataset.
 %                Data source: https://fastmri.med.nyu.edu/
 %
-%   kspace = load_mri_data(file_idx, slice_idx, multicoil)
+%   kspace = load_mri_data(file_idx, slice_idx, multicoil, dataset)
 %
 %   file_idx  - which .h5 scan to load (default: 1)
 %   slice_idx - which slice to extract (default: middle slice)
 %   multicoil - true to return all coils (default: false)
+%   dataset   - 'knee' or 'brain' subfolder filter (default: 'knee')
 %
 %   Returns:
 %     kspace  - single-coil: (width x height)
@@ -14,11 +15,13 @@ function kspace = load_mri_data(file_idx, slice_idx, multicoil)
 
 if nargin < 1, file_idx = 1; end
 if nargin < 3, multicoil = false; end
+if nargin < 4, dataset = 'knee'; end
 
-raw_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'raw');
+raw_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data', 'raw', dataset);
 
 % Extract tar if not yet done
 tar_files = dir(fullfile(raw_dir, '*.tar'));
+if isempty(tar_files), tar_files = dir(fullfile(raw_dir, '**', '*.tar')); end
 if ~isempty(tar_files) && isempty(dir(fullfile(raw_dir, '**', '*.h5')))
     tar_path = fullfile(tar_files(1).folder, tar_files(1).name);
     fprintf('Extracting %s...\n', tar_files(1).name);
