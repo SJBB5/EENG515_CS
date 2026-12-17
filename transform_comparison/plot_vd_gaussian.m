@@ -1,6 +1,6 @@
 %% VD Gaussian figures only, made from the saved Experiment 4 results
-%  Keep this file in the same folder as exp4_full_comparison.m. It reads
-%  exp4_results/results.mat and does not rerun the experiment.
+%  Keep this file in the same folder as run_transform_comparison.m. It reads
+%  results/results.mat and does not rerun the experiment.
 %
 %  Optional: make_R_images = true also reconstructs one slice per dataset at
 %  every R to show how the images change (a few minutes; needs src/ and data).
@@ -10,8 +10,8 @@ mask_to_plot  = 'VD Gaussian';      % any name in mask_names works here
 
 this_dir = fileparts(mfilename('fullpath'));
 if isempty(this_dir), this_dir = pwd; end
-load(fullfile(this_dir, 'exp4_results', 'results.mat'));
-out_dir = fullfile(this_dir, 'exp4_results', strrep(mask_to_plot, ' ', '_'));
+load(fullfile(this_dir, 'results', 'results.mat'));
+out_dir = fullfile(this_dir, 'results', strrep(mask_to_plot, ' ', '_'));
 if ~exist(out_dir, 'dir'), mkdir(out_dir); end
 
 mi = find(strcmp(mask_names, mask_to_plot));
@@ -78,7 +78,6 @@ end
 %% Optional figure 4: one slice at every R (rows = R, columns = method)
 if make_R_images
     root_dir = fileparts(this_dir);
-    if exist(fullfile(root_dir, 'james'), 'dir'), addpath(fullfile(root_dir, 'james')); end
     addpath(fullfile(root_dir, 'src'));
     for di = 1:nD
         slice = eval_slices(min(2, nS), di);        % same slice as figure 3

@@ -1,6 +1,6 @@
 this_dir = fileparts(mfilename('fullpath'));
 if isempty(this_dir), this_dir = pwd; end
-root_dir = fileparts(fileparts(this_dir));
+root_dir = fileparts(this_dir);
 addpath(fullfile(root_dir, 'src'));
 
 fig_dir = fullfile(this_dir, 'figures');
@@ -277,15 +277,6 @@ fclose(fid);
 fprintf('Saved results_table.csv\n');
 
 %% Helper functions
-
-function [mask, lm] = generate_mask(mi, nr, nc, R, cf, vd_sigma, vd_poly)
-    switch mi
-        case 1, [mask, lm] = make_mask_regular(nr, nc, R, cf);
-        case 2, [mask, lm] = make_mask(nr, nc, R, cf);
-        case 3, [mask, lm] = make_mask_vd_gaussian(nr, nc, R, cf, vd_sigma);
-        case 4, [mask, lm] = make_mask_vd_poly(nr, nc, R, cf, vd_poly);
-    end
-end
 
 function m = compute_metrics(a, b)
     peak   = max(abs(b(:)));

@@ -10,8 +10,7 @@
 this_dir = fileparts(mfilename('fullpath'));
 if isempty(this_dir), this_dir = pwd; end
 root_dir = fileparts(this_dir);
-if exist(fullfile(root_dir, 'james'), 'dir'), addpath(fullfile(root_dir, 'james')); end
-addpath(fullfile(root_dir, 'src'));     % added last so src/ wins over james/
+addpath(fullfile(root_dir, 'src'));
 
 %% ---------------- Parameters ----------------
 quick_test    = false;                  % true = 1 slice, 1 seed, 2 R values, 20 iterations
@@ -53,8 +52,8 @@ assert(any(R_list == R_demo), 'R_demo must be one of R_list.');
 assert(round(crop_size / max(R_list)) > round(crop_size * center_frac), ...
     'center_frac is too large for the highest R: no columns left outside the center.');
 
-out_dir = fullfile(this_dir, 'exp4_results');
-if quick_test, out_dir = fullfile(this_dir, 'exp4_results_quick'); end
+out_dir = fullfile(this_dir, 'results');
+if quick_test, out_dir = fullfile(this_dir, 'results_quick'); end
 if ~exist(out_dir, 'dir'), mkdir(out_dir); end
 
 % Show which copy of each function is in use (there are two wavelet versions)
@@ -329,15 +328,6 @@ function [img, k_full] = load_slice(ds, file_idx, slice, crop_size)
         '%s file %d is %dx%d, smaller than crop_size = %d; try another file_idx.', ...
         ds, file_idx, size(k_raw, 2), size(k_raw, 1), crop_size);
     [img, k_full] = prep_slice(k_raw.', crop_size);     % normalizes image peak to 1
-end
-
-function [mask, lm] = generate_mask(mi, nr, nc, R, cf, vd_sigma, vd_poly)
-    switch mi
-        case 1, [mask, lm] = make_mask_regular(nr, nc, R, cf);
-        case 2, [mask, lm] = make_mask(nr, nc, R, cf);
-        case 3, [mask, lm] = make_mask_vd_gaussian(nr, nc, R, cf, vd_sigma);
-        case 4, [mask, lm] = make_mask_vd_poly(nr, nc, R, cf, vd_poly);
-    end
 end
 
 function x = reconstruct(me, y, mask, lambda, nIter)
