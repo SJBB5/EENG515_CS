@@ -1,6 +1,6 @@
 % plot_paper_figures.m
 % Loads precomputed results and generates paper-ready figures.
-% Run compare_sampling_methods.m first to generate figures/results.mat.
+% Run run_undersampling_experiment.m first to generate figures/results.mat.
 
 this_dir = fileparts(mfilename('fullpath'));
 if isempty(this_dir), this_dir = pwd; end
@@ -8,7 +8,7 @@ if isempty(this_dir), this_dir = pwd; end
 fig_dir  = fullfile(this_dir, 'figures');
 mat_file = fullfile(fig_dir, 'results.mat');
 if ~exist(mat_file, 'file')
-    error('results.mat not found. Run compare_sampling_methods.m first.');
+    error('results.mat not found. Run run_undersampling_experiment.m first.');
 end
 load(mat_file);
 
